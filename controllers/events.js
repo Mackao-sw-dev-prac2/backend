@@ -64,11 +64,22 @@ exports.createEvent = async (req, res) => {
 exports.updateEvent = async (req, res) => {
   const { eventDate } = req.body;
   if (eventDate && dayjs(eventDate).isBefore(dayjs(), 'day')) {
-    return res.status(400).json({ message: 'Event date cannot be in the past' });
+    return res.status(400).json({ 
+      success: false, 
+      message: 'Event date cannot be in the past' 
+    });
   }
   const event = await Event.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-  if (!event) return res.status(404).json({ message: 'Event not found' });
-  res.json(event);
+  if (!event) {
+    return res.status(404).json({ 
+      success: false, 
+      message: 'Event not found' 
+    });
+  }
+  res.json({
+    success: true,
+    data: event
+  });
 };
 
 // @desc    Delete event
@@ -76,6 +87,14 @@ exports.updateEvent = async (req, res) => {
 // @access  Admin
 exports.deleteEvent = async (req, res) => {
   const event = await Event.findByIdAndDelete(req.params.id);
-  if (!event) return res.status(404).json({ message: 'Event not found' });
-  res.json({ message: 'Event deleted' });
+  if (!event) {
+    return res.status(404).json({ 
+      success: false, 
+      message: 'Event not found' 
+    });
+  }
+  res.json({ 
+    success: true, 
+    message: 'Event deleted' 
+  });
 };
