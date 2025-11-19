@@ -234,4 +234,31 @@ router.get('/:id', protect, ticketingController.getTicketing);
 router.put('/:id', protect, ticketingController.updateTicketing);
 router.delete('/:id', protect, ticketingController.deleteTicketing);
 
+/**
+ * @swagger
+ * /ticketing/{id}/redeem:
+ *   post:
+ *     summary: Redeem a ticket (admin only)
+ *     tags: [Ticketing]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Ticket ID
+ *     responses:
+ *       200:
+ *         description: Ticket redeemed successfully
+ *       400:
+ *         description: Ticket already used
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Ticket not found
+ */
+router.post('/:id/redeem', protect, authorize('admin'), ticketingController.redeemTicket);
+
 module.exports = router;

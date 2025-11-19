@@ -198,3 +198,40 @@ exports.deleteTicketing = async (req, res) => {
     });
   }
 };
+
+// Redeem ticket (Admin only)
+exports.redeemTicket = async (req, res) => {
+  try {
+    const ticketing = await Ticketing.findById(req.params.id).populate('user event');
+
+    if (!ticketing) {
+      return res.status(404).json({
+        success: false,
+        message: 'Ticket not found'
+      });
+    }
+
+    if (ticketing.isUsed) {
+      return res.status(400).json({
+        success: false,
+        message: 'Ticket has already been used',
+        data: ticketing
+      });
+    }
+
+    ticketing.isUsed = true;
+    await ticketing.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Ticket redeemed successfully',
+      data: ticketing
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Server Error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
