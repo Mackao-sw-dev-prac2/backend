@@ -66,6 +66,7 @@ const sendTokenResponse = (user, statusCode, res) => {
   };
   if (process.env.NODE_ENV === "production") {
     options.secure = true;
+    options.sameSite = 'none'; // Required for cross-site cookies (frontend on different domain)
   }
   res.status(statusCode).cookie("token", token, options).json({
     success: true,
@@ -91,10 +92,17 @@ exports.getMe = async (req, res, next) => {
 //@route  GET /api/v1/auth/logout
 //@access Private
 exports.logout = async (req, res, next) => {
-  res.cookie("token", "none", {
+  const options = {
     expires: new Date(Date.now() + 10 * 1000),
     httpOnly: true,
-  });
+  };
+
+  if (process.env.NODE_ENV === "production") {
+    options.secure = true;
+    options.sameSite = 'none';
+  }
+
+  res.cookie("token", "none", options);
   res.status(200).json({
     success: true,
     data: {},
@@ -107,9 +115,9 @@ exports.logout = async (req, res, next) => {
 exports.updateProfile = async (req, res, next) => {
   try {
     const { name, email, tel, password } = req.body;
-    
+
     const user = await User.findById(req.user.id);
-    
+
     if (!user) {
       return res.status(404).json({
         success: false,

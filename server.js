@@ -149,19 +149,24 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-const server = app.listen(
-  PORT,
-  console.log(
-    `EventTicketer API Server running in ${process.env.NODE_ENV || 'development'} mode on http://localhost:${PORT}`
-  )
-);
+// Only listen if not running on Vercel (Vercel handles the server itself)
+if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+  const server = app.listen(
+    PORT,
+    console.log(
+      `EventTicketer API Server running in ${process.env.NODE_ENV || 'development'} mode on http://localhost:${PORT}`
+    )
+  );
 
-// Handle unhandled promise rejections
-process.on("unhandledRejection", (err, promise) => {
-  console.log(`Error: ${err.message}`);
-  // Don't crash the server in development, just log the error
-  // server.close(() => process.exit(1));
-});
+  // Handle unhandled promise rejections
+  process.on("unhandledRejection", (err, promise) => {
+    console.log(`Error: ${err.message}`);
+    // Close server & exit process
+    // server.close(() => process.exit(1));
+  });
+}
+
+module.exports = app;
 
 // Handle uncaught exceptions
 process.on("uncaughtException", (err) => {
