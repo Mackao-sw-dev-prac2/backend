@@ -22,7 +22,10 @@ exports.createTicketing = async (req, res) => {
   const ticketing = await Ticketing.create({ user: req.user.id, event, ticketAmount });
   eventObj.availableTicket -= ticketAmount;
   await eventObj.save();
-  res.status(201).json(ticketing);
+  res.status(201).json({
+    success: true,
+    data: ticketing
+  });
 };
 
 // Get ticketing requests (admin: all requests, member: own requests)
@@ -30,11 +33,11 @@ exports.getTicketings = async (req, res) => {
   try {
     let query = req.user.role === 'admin' ? {} : { user: req.user.id };
     let populate = req.user.role === 'admin' ? ['user', 'event'] : ['event'];
-    
+
     const ticketings = await Ticketing.find(query)
       .populate(populate)
       .sort({ createdAt: -1 }); // Sort by newest first
-    
+
     res.status(200).json({
       success: true,
       count: ticketings.length,
@@ -68,7 +71,7 @@ exports.getTicketing = async (req, res) => {
     }
 
     let populate = req.user.role === 'admin' ? ['user', 'event'] : ['event'];
-    
+
     const ticketing = await Ticketing.findOne(query).populate(populate);
 
     if (!ticketing) {
@@ -120,7 +123,7 @@ exports.updateTicketing = async (req, res) => {
     const eventObj = await Event.findById(ticketing.event);
     // Restore previous tickets
     eventObj.availableTicket += ticketing.ticketAmount;
-    
+
     // Check new ticket amount
     const { ticketAmount } = req.body;
 
@@ -144,7 +147,7 @@ exports.updateTicketing = async (req, res) => {
 
     ticketing.ticketAmount = ticketAmount;
     await ticketing.save();
-    
+
     eventObj.availableTicket -= ticketAmount;
     await eventObj.save();
 
