@@ -50,8 +50,36 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
 // CORS configuration
+let allowedOrigins;
+if (process.env.NODE_ENV === 'production') {
+  const frontendUrl = process.env.FRONTEND_URL;
+  // Handle both with and without https://
+  if (frontendUrl) {
+    allowedOrigins = frontendUrl.startsWith('http') 
+      ? [frontendUrl] 
+      : [`https://${frontendUrl}`, `http://${frontendUrl}`];
+  } else {
+    allowedOrigins = ['https://sw-dev-prac2-frontend.vercel.app'];
+  }
+} else {
+  allowedOrigins = ['http://localhost:3000'];
+}
+
+console.log('CORS Allowed Origins:', allowedOrigins);
+
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production' ? process.env.FRONTEND_URL : 'http://localhost:3000',
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps, curl, or Postman)
+    if (!origin) return callback(null, true);
+    
+    // Check if origin is in allowed list
+    if (allowedOrigins.some(allowed => origin === allowed || origin.startsWith(allowed))) {
+      callback(null, true);
+    } else {
+      console.log('CORS blocked origin:', origin);
+      callback(new Error(`Origin ${origin} not allowed by CORS`));
+    }
+  },
   credentials: true
 }));
 
