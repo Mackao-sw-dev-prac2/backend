@@ -49,32 +49,9 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // Cookie parser
 app.use(cookieParser());
 
-// CORS configuration
+// CORS configuration - Allow all origins
 app.use(cors({
-  origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps, curl, or Postman)
-    if (!origin) return callback(null, true);
-
-    // In production, allow Vercel domains
-    if (process.env.NODE_ENV === 'production') {
-      // Allow main domain and all Vercel preview deployments
-      if (origin.includes('vercel.app') ||
-        origin.includes(process.env.FRONTEND_URL) ||
-        origin === `https://${process.env.FRONTEND_URL}`) {
-        callback(null, true);
-      } else {
-        console.log('CORS blocked origin:', origin);
-        callback(new Error(`Origin ${origin} not allowed by CORS`));
-      }
-    } else {
-      // In development, allow localhost
-      if (origin.includes('localhost')) {
-        callback(null, true);
-      } else {
-        callback(new Error(`Origin ${origin} not allowed by CORS`));
-      }
-    }
-  },
+  origin: true, // Allow all origins
   credentials: true
 }));
 
