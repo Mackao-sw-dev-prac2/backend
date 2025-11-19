@@ -52,7 +52,7 @@
 */
 
 const express = require("express");
-const { register, login, getMe, logout } = require("../controllers/auth");
+const { register, login, getMe, logout, updateProfile } = require("../controllers/auth");
 const router = express.Router();
 const { protect } = require("../middleware/auth");
 
@@ -179,7 +179,46 @@ router.get("/logout", protect, logout);
 *         description: Not authorized
 *       500:
 *         description: Some server error
+*   put:
+*     security:
+*       - bearerAuth: []
+*     summary: Update current user profile
+*     tags: [Authentication]
+*     requestBody:
+*       required: true
+*       content:
+*         application/json:
+*           schema:
+*             type: object
+*             properties:
+*               name:
+*                 type: string
+*               email:
+*                 type: string
+*               tel:
+*                 type: string
+*               password:
+*                 type: string
+*     responses:
+*       200:
+*         description: Profile updated successfully
+*         content:
+*           application/json:
+*             schema:
+*               type: object
+*               properties:
+*                 success:
+*                   type: boolean
+*                 data:
+*                   $ref: '#/components/schemas/User'
+*       400:
+*         description: Bad request
+*       401:
+*         description: Not authorized
+*       404:
+*         description: User not found
 */
 router.get("/me", protect, getMe);
+router.put("/me", protect, updateProfile);
 
 module.exports = router;

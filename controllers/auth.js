@@ -100,3 +100,39 @@ exports.logout = async (req, res, next) => {
     data: {},
   });
 };
+
+//@desc   Update user profile
+//@route  PUT /api/v1/auth/me
+//@access Private
+exports.updateProfile = async (req, res, next) => {
+  try {
+    const { name, email, tel, password } = req.body;
+    
+    const user = await User.findById(req.user.id);
+    
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    // Update fields
+    if (name) user.name = name;
+    if (email) user.email = email;
+    if (tel) user.tel = tel;
+    if (password) user.password = password;
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      data: user,
+    });
+  } catch (err) {
+    res.status(400).json({
+      success: false,
+      error: err.message,
+    });
+  }
+};
